@@ -210,7 +210,7 @@ export function SkillRingsSection() {
   return (
     <section
       id="skills"
-      className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+      className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-28 lg:px-8"
     >
       <SectionHeader
         eyebrow="Skills & Foundations"
@@ -219,7 +219,7 @@ export function SkillRingsSection() {
         description="Self-assessed comfort levels across core languages and tools—click any card to highlight matching stack logos below, paired with formal academic coursework."
       />
 
-      <div className="grid grid-cols-1 justify-items-center gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:justify-items-stretch">
+      <div className="grid grid-cols-2 justify-items-stretch gap-2.5 sm:grid-cols-2 sm:justify-items-center sm:gap-4 md:grid-cols-3 lg:grid-cols-5 lg:justify-items-stretch">
         {skillRings.map((skill, index) => {
           const visual = SKILL_CARD_VISUALS[skill.id] ?? {
             gradient: "bg-gradient-to-br from-neutral-900 to-black",
@@ -234,7 +234,9 @@ export function SkillRingsSection() {
             <FadeUp
               key={skill.id}
               delay={index * 0.06}
-              className="flex w-full justify-center"
+              className={`flex w-full justify-center ${
+                index === skillRings.length - 1 ? "col-span-2 sm:col-span-1" : ""
+              }`}
             >
               <SocialCard
                 name={skill.name}
@@ -260,7 +262,7 @@ export function SkillRingsSection() {
 
       {/* Rectangular Logo-Only Tools & Languages Strip */}
       <FadeUp delay={0.1}>
-        <div className="relative mt-8 overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-r from-[#0b0c10] via-[#0f1118] to-[#0b0c10] px-5 py-5 shadow-[var(--shadow-soft)] sm:px-7">
+        <div className="relative mt-5 overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-r from-[#0b0c10] via-[#0f1118] to-[#0b0c10] px-4 py-4 shadow-[var(--shadow-soft)] sm:mt-8 sm:px-7 sm:py-5">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,106,26,0.1),transparent_55%)]"
@@ -343,7 +345,7 @@ export function SkillRingsSection() {
 
       {/* Rectangular Academic Coursework Strip */}
       <FadeUp delay={0.15}>
-        <div className="relative mt-5 overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-[#0b0c10] via-[#0f1118] to-[#08090c] p-5 shadow-[var(--shadow-soft)] sm:px-7 sm:py-6">
+        <div className="relative mt-4 overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-[#0b0c10] via-[#0f1118] to-[#08090c] p-4 shadow-[var(--shadow-soft)] sm:mt-5 sm:px-7 sm:py-6">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,42,133,0.1),transparent_55%)]"
@@ -373,16 +375,16 @@ export function SkillRingsSection() {
             </span>
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
             {coursework.map((course) => {
               const meta = COURSEWORK_META[course];
               return (
                 <div
                   key={course}
-                  className="group flex items-center gap-3 rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.04]"
+                  className="group flex items-center gap-2.5 rounded-xl border border-white/10 bg-black/50 px-2.5 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.04] sm:gap-3 sm:px-3.5 sm:py-2.5"
                 >
                   <span
-                    className={`flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 transition-transform duration-200 group-hover:scale-105 ${
+                    className={`flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 transition-transform duration-200 group-hover:scale-105 sm:h-10 sm:w-10 ${
                       meta?.lightBg
                         ? "bg-white p-1"
                         : meta?.cover

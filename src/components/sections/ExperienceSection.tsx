@@ -87,7 +87,7 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="relative overflow-hidden border-b border-[var(--border)] bg-black py-14 sm:py-20"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-black py-10 sm:py-20"
     >
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
         <AsciiAquarium className="h-full w-full" style={{ minHeight: 0 }} />
@@ -106,7 +106,7 @@ export function ExperienceSection() {
         </FadeUp>
 
         <FadeUp delay={0.08}>
-          <div className="mt-10 flex justify-center">
+          <div className="mt-6 flex justify-center sm:mt-10">
             <GitHubActivity
               username="SahilSinhaX01"
               variant="calamansi"

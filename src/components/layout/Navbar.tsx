@@ -124,13 +124,13 @@ export function Navbar() {
           </ul>
 
           {/* Right CTA + Mobile Menu Button */}
-          <div className="flex items-center">
+          <div className="flex shrink-0 items-center">
             <Link
               href="/#contact"
-              className={`group inline-flex items-center leading-none font-semibold transition-all duration-300 ${
+              className={`group inline-flex shrink-0 items-center whitespace-nowrap leading-none font-semibold transition-all duration-300 ${
                 scrolled
-                  ? "askane-btn-gradient gap-[10px] rounded-[8px] px-[12px] py-[9px] text-[13px] text-white lg:gap-[12px] lg:px-[18px] lg:py-[12px] lg:text-[14px]"
-                  : "h-9 gap-2 rounded-full bg-white px-4 text-xs text-black shadow-[0_0_24px_rgba(255,255,255,0.16)] hover:scale-[1.03] hover:bg-neutral-200 sm:h-10 sm:px-5 sm:text-sm"
+                  ? "askane-btn-gradient gap-[8px] rounded-[8px] px-[11px] py-[8px] text-[12px] text-white sm:gap-[10px] sm:px-[12px] sm:py-[9px] sm:text-[13px] lg:gap-[12px] lg:px-[18px] lg:py-[12px] lg:text-[14px]"
+                  : "h-9 gap-1.5 rounded-full bg-white px-3.5 text-xs text-black shadow-[0_0_24px_rgba(255,255,255,0.16)] hover:scale-[1.03] hover:bg-neutral-200 sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
               }`}
             >
               <span>Let&apos;s talk</span>

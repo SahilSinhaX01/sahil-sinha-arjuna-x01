@@ -119,7 +119,7 @@ export function InteractiveTiltCard({
           src={image.src}
           alt={image.alt}
           fill
-          sizes="180px"
+          sizes="(max-width: 640px) 104px, 180px"
           style={{
             objectFit: "cover",
             objectPosition,

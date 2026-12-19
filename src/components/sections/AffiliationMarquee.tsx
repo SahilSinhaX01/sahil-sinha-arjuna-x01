@@ -15,7 +15,7 @@ export function AffiliationMarquee() {
   return (
     <section
       aria-label="Where I have worked and studied"
-      className="w-full bg-black pt-[70px] pb-[30px]"
+      className="w-full bg-black pt-8 pb-4 sm:pt-[70px] sm:pb-[30px]"
     >
       <div className="px-[20px] lg:px-[6.349vw]">
         {/* Header matching Askane's .home-logos_header */}
@@ -51,7 +51,7 @@ export function AffiliationMarquee() {
             {repeated.map((item, idx) => (
               <div
                 key={`${item.id}-${idx}`}
-                className="group relative flex h-[112px] min-w-[230px] shrink-0 items-center justify-center gap-3.5 border-r border-white/10 px-7 lg:h-[126px] lg:min-w-[270px]"
+                className="group relative flex h-[84px] min-w-[185px] shrink-0 items-center justify-center gap-3 border-r border-white/10 px-4 sm:h-[112px] sm:min-w-[230px] sm:gap-3.5 sm:px-7 lg:h-[126px] lg:min-w-[270px]"
               >
                 <span
                   aria-hidden="true"

@@ -37,7 +37,7 @@ export function SelectedProjectsSection({
   return (
     <section
       id="projects"
-      className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+      className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-28 lg:px-8"
     >
       {headingAsPageTitle ? (
         <div className="mb-12">
@@ -136,12 +136,12 @@ export function SelectedProjectsSection({
                   onMouseEnter={() => setHoveredProject(project)}
                   onFocus={() => setHoveredProject(project)}
                   onBlur={() => setHoveredProject(null)}
-                  className="group relative flex flex-col gap-5 py-7 transition-colors duration-200 hover:bg-[var(--surface)]/65 sm:px-4 md:flex-row md:items-center md:justify-between md:gap-8 md:py-8"
+                  className="group relative flex flex-col gap-3 py-4 transition-colors duration-200 hover:bg-[var(--surface)]/65 sm:gap-5 sm:px-4 sm:py-7 md:flex-row md:items-center md:justify-between md:gap-8 md:py-8"
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
+                  <div className="flex min-w-0 flex-1 items-center gap-3.5 sm:gap-6">
                     {/* Thumbnail / Emblem container aligned uniformly across rows */}
                     <div
-                      className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[var(--border)] transition-all duration-300 sm:h-[72px] sm:w-[72px] ${
+                      className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-[var(--border)] transition-all duration-300 sm:h-[72px] sm:w-[72px] ${
                         project.previewIsLogo
                           ? project.previewLogoBg === "white"
                             ? "bg-white p-1.5 grayscale group-hover:grayscale-0"
@@ -163,8 +163,8 @@ export function SelectedProjectsSection({
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className="text-xl font-semibold tracking-tight text-[var(--text)] transition-transform duration-200 group-hover:translate-x-1 sm:text-2xl">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                        <h3 className="text-lg font-semibold tracking-tight text-[var(--text)] transition-transform duration-200 group-hover:translate-x-1 sm:text-2xl">
                           {project.title}
                         </h3>
                         {project.paperStatus ? (
@@ -178,29 +178,29 @@ export function SelectedProjectsSection({
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+                      <p className="mt-1 line-clamp-2 max-w-2xl text-xs leading-relaxed text-[var(--text-muted)] sm:mt-1.5 sm:line-clamp-none sm:text-base">
                         {project.oneLiner}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 md:justify-end">
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:gap-4 md:justify-end">
                     <div className="flex flex-wrap gap-1.5">
                       {project.tags.slice(0, 3).map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] text-[var(--text-muted)] grayscale transition-all group-hover:grayscale-0"
+                          className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] grayscale transition-all group-hover:grayscale-0 sm:px-3 sm:py-1 sm:text-[11px]"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
                       <span className="font-mono text-xs text-[var(--text-muted)]">
                         {project.year}
                       </span>
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-all duration-200 group-hover:border-transparent group-hover:bg-[var(--text)] group-hover:text-[var(--bg)]">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-all duration-200 group-hover:border-transparent group-hover:bg-[var(--text)] group-hover:text-[var(--bg)] sm:h-10 sm:w-10">
                         <ArrowUpRight
                           className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                           aria-hidden="true"

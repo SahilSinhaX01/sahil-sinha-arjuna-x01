@@ -13,14 +13,14 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--surface)]/70 pt-16 pb-10 sm:pt-24">
+    <footer className="border-t border-[var(--border)] bg-[var(--surface)]/70 pt-10 pb-8 sm:pt-24 sm:pb-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-8 border-b border-[var(--border)] pb-14 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-5 border-b border-[var(--border)] pb-8 sm:gap-8 sm:pb-14 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-[var(--text-muted)]">
+            <p className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-[var(--text-muted)] sm:mb-3">
               Open to research &amp; engineering
             </p>
-            <h2 className="text-4xl leading-[1.05] font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
+            <h2 className="text-3xl leading-[1.05] font-semibold tracking-tight text-[var(--text)] sm:text-5xl lg:text-6xl">
               Got an idea?{" "}
               <span className="font-serif italic font-normal accent-gradient-text">
                 Let&apos;s build it.
@@ -32,7 +32,7 @@ export function Footer() {
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="group inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-5 py-3 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--text)]"
+            className="group inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-4 py-2.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--text)] sm:px-5 sm:py-3 sm:text-sm"
           >
             <span>Back to top</span>
             <ArrowUp
@@ -42,7 +42,7 @@ export function Footer() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 py-7 sm:grid-cols-3 sm:gap-8 sm:py-10">
           <div className="min-w-0">
             <Link
               href="/"
@@ -164,7 +164,6 @@ export function Footer() {
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-muted)]">
           <p>© 2026 Sahil Sinha. All rights reserved.</p>
-          <p className="font-mono">Built with Next.js · Tailwind · Framer Motion</p>
         </div>
       </div>
     </footer>

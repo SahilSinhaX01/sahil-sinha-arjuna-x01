@@ -105,6 +105,121 @@ export function ContactSection() {
     }
   };
 
+  const getContactEndpoint = () => {
+    const configured = profile.formspreeEndpoint.trim();
+    if (configured && !configured.includes("YOUR_FORMSPREE_ID")) {
+      return { url: configured, isFormSubmit: false };
+    }
+    return {
+      url: `https://formsubmit.co/ajax/${encodeURIComponent(profile.socials.email)}`,
+      isFormSubmit: true,
+    };
+  };
+
+  const postContactPayload = async (
+    submissionType: "message" | "call_request",
+    payload: Record<string, string>,
+    subject: string,
+    replyTo: string
+  ): Promise<{ needsActivation: boolean }> => {
+    let savedToSupabase = false;
+    let emailDelivered = false;
+
+    try {
+      const apiRes = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          type: submissionType,
+          ...payload,
+        }),
+      });
+      if (apiRes.ok) {
+        const apiData = (await apiRes.json().catch(() => ({}))) as {
+          savedToSupabase?: boolean;
+          emailDelivered?: boolean;
+        };
+        savedToSupabase = Boolean(apiData.savedToSupabase);
+        emailDelivered = Boolean(apiData.emailDelivered);
+      }
+    } catch {
+      // Fall back to direct form forwarding if API route is unavailable.
+    }
+
+    if (emailDelivered) {
+      return { needsActivation: false };
+    }
+
+    const { url, isFormSubmit } = getContactEndpoint();
+    const body = isFormSubmit
+      ? {
+          ...payload,
+          _subject: subject,
+          _replyto: replyTo,
+          _template: "table",
+          _captcha: "false",
+        }
+      : payload;
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        if (savedToSupabase) return { needsActivation: false };
+        throw new Error(`Submission failed with status ${res.status}`);
+      }
+
+      if (isFormSubmit) {
+        const data = (await res.json().catch(() => ({}))) as {
+          success?: boolean | string;
+          message?: string;
+        };
+        const ok = data.success === true || data.success === "true";
+        if (!ok) {
+          const msg = (data.message ?? "").toLowerCase();
+          if (msg.includes("activat")) {
+            return { needsActivation: true };
+          }
+          if (savedToSupabase) return { needsActivation: false };
+          throw new Error(data.message || "FormSubmit rejected submission");
+        }
+      }
+
+      return { needsActivation: false };
+    } catch (err) {
+      if (savedToSupabase) {
+        return { needsActivation: false };
+      }
+      throw err;
+    }
+  };
+
+  const buildMessageMailtoHref = () => {
+    const subject = encodeURIComponent(
+      `Portfolio inquiry${name.trim() ? ` from ${name.trim()}` : ""}`
+    );
+    const bodyLines = [
+      name.trim() ? `Name: ${name.trim()}` : null,
+      email.trim() ? `Email: ${email.trim()}` : null,
+      "",
+      message.trim(),
+    ].filter((line): line is string => line !== null);
+
+    return `mailto:${profile.socials.email}?subject=${subject}&body=${encodeURIComponent(
+      bodyLines.join("\n")
+    )}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFeedback("");
@@ -122,35 +237,25 @@ export function ContactSection() {
       return;
     }
 
-    if (profile.formspreeEndpoint.includes("YOUR_FORMSPREE_ID")) {
-      setStatus("error");
-      setFeedback(
-        "Form endpoint placeholder is active. Replace `formspreeEndpoint` in src/data/profile.ts with your Formspree ID to enable live submissions."
-      );
-      return;
-    }
-
     try {
       setStatus("submitting");
-      const res = await fetch(profile.formspreeEndpoint, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
+      const result = await postContactPayload(
+        "message",
+        {
           name: name.trim(),
           email: email.trim(),
           message: message.trim(),
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Submission failed");
-      }
+        },
+        `Portfolio message from ${name.trim()}`,
+        email.trim()
+      );
 
       setStatus("success");
-      setFeedback("Message sent! Thank you for reaching out—I will reply soon.");
+      setFeedback(
+        result.needsActivation
+          ? `One-time verification sent to ${profile.socials.email}. Open that email and click Activate Form so this domain delivers straight to your inbox.`
+          : "Message sent! Thank you for reaching out—I will reply soon."
+      );
       setName("");
       setEmail("");
       setMessage("");
@@ -158,7 +263,7 @@ export function ContactSection() {
     } catch {
       setStatus("error");
       setFeedback(
-        "Could not send right now. Please try again or reach out via LinkedIn or email."
+        "Could not send right now. Please try again or use your email app directly."
       );
     }
   };
@@ -203,40 +308,27 @@ export function ContactSection() {
       return;
     }
 
-    if (profile.formspreeEndpoint.includes("YOUR_FORMSPREE_ID")) {
-      setCallStatus("error");
-      setCallFeedback(
-        "Form endpoint placeholder is active. Use the Email App button on the right or set your Formspree ID in src/data/profile.ts."
-      );
-      return;
-    }
-
     try {
       setCallStatus("submitting");
-      const res = await fetch(profile.formspreeEndpoint, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          type: "Call request",
+      const result = await postContactPayload(
+        "call_request",
+        {
           name: callName.trim(),
           email: callEmail.trim(),
           preferredDate: callDate || "Flexible",
           preferredTimeIST: callTime,
           phoneOrWhatsApp: callPhone.trim() || "Not provided",
           topic: callTopic.trim() || "General discussion",
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Call request submission failed");
-      }
+        },
+        `Call request from ${callName.trim()} (${callTime} IST)`,
+        callEmail.trim()
+      );
 
       setCallStatus("success");
       setCallFeedback(
-        `Call request sent for ${callDate || "your chosen date"} at ${callTime} IST.`
+        result.needsActivation
+          ? `One-time verification sent to ${profile.socials.email}. Click Activate Form in that email to enable instant inbox delivery.`
+          : `Call request sent for ${callDate || "your chosen date"} at ${callTime} IST.`
       );
       setCallName("");
       setCallEmail("");
@@ -246,7 +338,7 @@ export function ContactSection() {
     } catch {
       setCallStatus("error");
       setCallFeedback(
-        "Could not send right now. Try the Email App button or email directly."
+        "Could not send right now. Try the Email App button on the right or email directly."
       );
     }
   };
@@ -254,7 +346,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-28 lg:px-8"
     >
       <SectionHeader
         eyebrow="Contact"
@@ -263,7 +355,7 @@ export function ContactSection() {
         description="Open to research collaborations, student engineering projects, and technical discussions."
       />
 
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:gap-6 lg:grid-cols-12">
         {/* Left: Prominent Contact Form Card */}
         <FadeUp className="lg:col-span-7">
           <GlowCard
@@ -276,7 +368,7 @@ export function ContactSection() {
               id="contact-form"
               onSubmit={handleSubmit}
               noValidate
-              className="relative flex h-full flex-col justify-between overflow-hidden rounded-[24px] p-6 sm:p-8"
+              className="relative flex h-full flex-col justify-between overflow-hidden rounded-[24px] p-4 sm:p-8"
             >
               {/* Subtle top hairline shimmer */}
               <div
@@ -290,7 +382,7 @@ export function ContactSection() {
 
               <div className="relative z-10">
                 {/* Header status + Quick topic pills */}
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-4 sm:mb-6 sm:gap-3 sm:pb-5">
                   <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3.5 py-1.5 shadow-[0_0_24px_-8px_rgba(16,185,129,0.45)]">
                     <span className="relative flex h-2 w-2">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -387,7 +479,7 @@ export function ContactSection() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Share a research topic, project idea, or opportunity..."
-                    className="w-full resize-y rounded-xl border border-white/15 bg-[#090a0e]/90 px-4 py-3 text-sm text-white placeholder:text-white/40 transition-all hover:border-white/25 focus:border-[#ff6a1a] focus:bg-[#050608] focus:ring-2 focus:ring-[#ff6a1a]/25 focus:outline-none"
+                    className="min-h-[84px] w-full resize-y rounded-xl border border-white/15 bg-[#090a0e]/90 px-4 py-2.5 text-sm text-white placeholder:text-white/40 transition-all hover:border-white/25 focus:border-[#ff6a1a] focus:bg-[#050608] focus:ring-2 focus:ring-[#ff6a1a]/25 focus:outline-none sm:min-h-[108px] sm:py-3"
                   />
                 </div>
 
@@ -404,15 +496,24 @@ export function ContactSection() {
                 {status === "error" ? (
                   <div
                     role="alert"
-                    className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-300"
+                    className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-300"
                   >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{feedback}</span>
+                    <div className="flex items-start gap-2.5">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{feedback}</span>
+                    </div>
+                    <a
+                      href={buildMessageMailtoHref()}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-rose-400/35 bg-rose-500/15 px-3 py-1 text-xs font-medium text-rose-100 hover:bg-rose-500/25"
+                    >
+                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Email App</span>
+                    </a>
                   </div>
                 ) : null}
               </div>
 
-              <div className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+              <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 sm:mt-6 sm:gap-4 sm:pt-5">
                 <MagneticWrapper>
                   <button
                     type="submit"
@@ -439,7 +540,7 @@ export function ContactSection() {
 
         {/* Right: Enhanced Direct Channels Card */}
         <FadeUp delay={0.08} className="lg:col-span-5">
-          <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-b from-[#121318] via-[#0b0b0f] to-[#070709] p-6 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.9)] sm:p-8">
+          <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-b from-[#121318] via-[#0b0b0f] to-[#070709] p-4 shadow-[0_28px_80px_-28px_rgba(0,0,0,0.9)] sm:p-8">
             {/* Subtle top hairline shimmer & ambient corner aura */}
             <div
               aria-hidden="true"
@@ -504,12 +605,12 @@ export function ContactSection() {
                       Reach out via LinkedIn, GitHub, email, or phone for research collaborations and engineering discussions.
                     </p>
 
-                    <div className="mt-6 space-y-3">
+                    <div className="mt-4 space-y-2.5 sm:mt-6 sm:space-y-3">
                       <a
                         href={profile.socials.linkedin}
                         target="_blank"
                         rel="noreferrer"
-                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3.5 transition-all hover:-translate-y-0.5 hover:border-[#0a66c2]/55 hover:bg-white/[0.04]"
+                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3 transition-all hover:-translate-y-0.5 hover:border-[#0a66c2]/55 hover:bg-white/[0.04] sm:p-3.5"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           <Image
@@ -536,7 +637,7 @@ export function ContactSection() {
                         href={profile.socials.github}
                         target="_blank"
                         rel="noreferrer"
-                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3.5 transition-all hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[0.04]"
+                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3 transition-all hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[0.04] sm:p-3.5"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           <Image
@@ -561,7 +662,7 @@ export function ContactSection() {
 
                       <a
                         href={`mailto:${profile.socials.email}`}
-                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3.5 transition-all hover:-translate-y-0.5 hover:border-[#ff6a1a]/50 hover:bg-white/[0.04]"
+                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3 transition-all hover:-translate-y-0.5 hover:border-[#ff6a1a]/50 hover:bg-white/[0.04] sm:p-3.5"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           <Image
@@ -593,7 +694,7 @@ export function ContactSection() {
                         }}
                         aria-expanded={false}
                         aria-controls="direct-call-scheduler"
-                        className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-500/45 hover:bg-white/[0.04]"
+                        className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-500/45 hover:bg-white/[0.04] sm:p-3.5"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           <Image

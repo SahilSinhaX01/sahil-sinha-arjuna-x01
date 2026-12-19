@@ -44,12 +44,12 @@ const ItemCard = ({
   prefersReduced: boolean | null;
 }) => (
   <motion.article
-    className="group flex w-72 flex-shrink-0 sm:w-[300px]"
+    className="group flex w-[256px] flex-shrink-0 sm:w-[300px]"
     whileHover={prefersReduced ? undefined : { y: -5 }}
     transition={{ type: "spring", stiffness: 300, damping: 24 }}
   >
     <div className="flex w-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)] text-[var(--text)] shadow-[var(--shadow-soft)] transition-colors duration-300 group-hover:border-[var(--border-strong)]">
-      <div className="relative h-40 w-full overflow-hidden bg-[var(--surface-muted)]">
+      <div className="relative h-32 w-full overflow-hidden bg-[var(--surface-muted)] sm:h-40">
         <Image
           src={item.imageUrl}
           alt={item.imageAlt || item.title}
@@ -68,7 +68,7 @@ const ItemCard = ({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-5">
+      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-base font-semibold leading-snug tracking-tight text-[var(--text)]">
@@ -100,7 +100,7 @@ const ItemCard = ({
         </div>
 
         {onItemClick ? (
-          <div className="mt-5 border-t border-[var(--border)] pt-4">
+          <div className="mt-3.5 border-t border-[var(--border)] pt-3 sm:mt-5 sm:pt-4">
             <button
               type="button"
               onClick={() => onItemClick(item)}
@@ -182,11 +182,11 @@ export const OffersCarousel = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          "w-full max-w-6xl rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-soft)] sm:p-7 lg:p-8",
+          "w-full max-w-6xl rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-soft)] sm:p-7 lg:p-8",
           className
         )}
       >
-        <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-5 sm:gap-7 lg:grid-cols-12">
           {/* Left: Domain Summary & CTA Rail */}
           <div className="flex flex-col items-start text-left lg:col-span-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1">
@@ -213,7 +213,7 @@ export const OffersCarousel = React.forwardRef<
 
             <Button
               variant="outline"
-              className="mt-6 w-full max-w-xs lg:w-auto"
+              className="mt-4 w-full max-w-xs sm:mt-6 lg:w-auto"
               onClick={onCtaClick}
             >
               <span>{ctaText}</span>
