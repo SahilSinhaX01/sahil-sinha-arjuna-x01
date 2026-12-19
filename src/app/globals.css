@@ -1,26 +1,256 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #000000;
+  --surface: #0a0a0c;
+  --surface-muted: #121215;
+  --text: #ffffff;
+  --text-muted: #9a9896;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --accent-start: #ff6a1a;
+  --accent-end: #ff3d7f;
+  --shadow-soft: 0 18px 44px -16px rgba(0, 0, 0, 0.65);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), Arial, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: #000000;
+  color: #ffffff;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: var(--font-figtree), Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+.accent-gradient {
+  background-image: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+}
+
+.accent-gradient-text {
+  background-image: linear-gradient(90deg, #ffb27a 0%, #ff6a1a 50%, #ff2e7e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.askane-btn-gradient {
+  background-image: linear-gradient(90deg, #ff6a1a, #ff3d7f);
+  box-shadow: 0 10px 30px #ff5d2259;
+  transition: box-shadow 0.35s ease, transform 0.25s ease;
+}
+
+.askane-btn-gradient:hover {
+  box-shadow: 0 14px 44px #ff3d7f73;
+}
+
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #ff6a1a;
+  outline-offset: 3px;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * From Uiverse.io by ali-sazzad - https://uiverse.io/ali-sazzad/plastic-shrimp-23
+ * MIT License, Copyright (c) dylanharriscameron (Dylan), ali-sazzad (Sazzad ALI)
+ */
+@layer components {
+  .uiverse-shrimp-card {
+    position: relative;
+    width: 230px;
+    height: 280px;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow:
+      25px 25px 60px rgba(0, 0, 0, 0.12),
+      -20px -20px 50px rgba(255, 255, 255, 0.55);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .uiverse-shrimp-card:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      25px 35px 65px rgba(0, 0, 0, 0.22),
+      -20px -20px 50px rgba(255, 255, 255, 0.65);
+  }
+
+  .uiverse-shrimp-bg {
+    position: absolute;
+    inset: 6px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.85),
+      rgba(245, 245, 245, 0.6)
+    );
+    border-radius: 16px;
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    z-index: 2;
+  }
+
+  .uiverse-shrimp-aurora {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    filter: blur(28px);
+    z-index: 1;
+    background: radial-gradient(
+      circle,
+      rgba(255, 0, 72, 0.85),
+      rgba(255, 0, 0, 0.4),
+      transparent
+    );
+    animation: uiverse-shrimp-aurora-move 6.5s infinite ease-in-out;
+    opacity: 0.9;
+  }
+}
+
+@keyframes uiverse-shrimp-aurora-move {
+  0% {
+    transform: translate(-60%, -60%) scale(1);
+  }
+  30% {
+    transform: translate(10%, -40%) scale(1.15);
+  }
+  60% {
+    transform: translate(20%, 20%) scale(1.05);
+  }
+  80% {
+    transform: translate(-40%, 10%) scale(1.2);
+  }
+  100% {
+    transform: translate(-60%, -60%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiverse-shrimp-aurora {
+    animation: none;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Pointer-tracking spotlight border glow for Spotlight GlowCard */
+@layer components {
+  [data-glow]::before,
+  [data-glow]::after {
+    pointer-events: none;
+    content: "";
+    position: absolute;
+    inset: calc(var(--border-size) * -1);
+    border: var(--border-size) solid transparent;
+    border-radius: calc(var(--radius) * 1px);
+    background-size: calc(100% + (2 * var(--border-size))) calc(100% + (2 * var(--border-size)));
+    background-repeat: no-repeat;
+    background-position: 50% 50%;
+    mask: linear-gradient(transparent, transparent), linear-gradient(white, white);
+    -webkit-mask: linear-gradient(transparent, transparent), linear-gradient(white, white);
+    mask-clip: padding-box, border-box;
+    -webkit-mask-clip: padding-box, border-box;
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+
+  [data-glow]::before {
+    background-image: radial-gradient(
+      calc(var(--spotlight-size) * 0.8) calc(var(--spotlight-size) * 0.8) at
+      calc(var(--x, -999) * 1px)
+      calc(var(--y, -999) * 1px),
+      hsl(var(--hue, 20) calc(var(--saturation, 100) * 1%) calc(var(--lightness, 55) * 1%) / var(--border-spot-opacity, 1)),
+      transparent 100%
+    );
+    filter: brightness(1.65);
+  }
+
+  [data-glow]::after {
+    background-image: radial-gradient(
+      calc(var(--spotlight-size) * 0.45) calc(var(--spotlight-size) * 0.45) at
+      calc(var(--x, -999) * 1px)
+      calc(var(--y, -999) * 1px),
+      hsl(0 100% 100% / var(--border-light-opacity, 0.7)),
+      transparent 100%
+    );
+  }
+
+  [data-glow] > [data-glow-outer] {
+    position: absolute;
+    inset: 0;
+    will-change: filter;
+    opacity: var(--outer, 0.85);
+    border-radius: calc(var(--radius) * 1px);
+    filter: blur(18px);
+    background: radial-gradient(
+      calc(var(--spotlight-size) * 0.65) calc(var(--spotlight-size) * 0.65) at
+      calc(var(--x, -999) * 1px)
+      calc(var(--y, -999) * 1px),
+      hsl(var(--hue, 20) 100% 60% / 0.14),
+      transparent 100%
+    );
+    pointer-events: none;
+  }
 }
