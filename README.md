@@ -67,7 +67,7 @@ Direct messages and Phone call requests post to `POST /api/contact` (`src/app/ap
 
 1. Connect the **Supabase** integration (`SahilSinha.x01`) to your Vercel project so `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are injected automatically.
 2. Run [`supabase/schema.sql`](./supabase/schema.sql) once in **Supabase Dashboard → SQL Editor** to create the `public.contact_submissions` table and RLS policy.
-3. Optional: add `RESEND_API_KEY` in Vercel Environment Variables for server-side email delivery (otherwise submissions forward via FormSubmit with `mailto:` fallback).
+3. Optional: add `RESEND_API_KEY` in Vercel Environment Variables for server-side email delivery alongside Supabase persistence (with a manual `Email App` `mailto:` fallback if the API fails).
 
 ## Links
 

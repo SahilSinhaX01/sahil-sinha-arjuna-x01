@@ -105,28 +105,12 @@ export function ContactSection() {
     }
   };
 
-  const getContactEndpoint = () => {
-    const configured = profile.formspreeEndpoint.trim();
-    if (configured && !configured.includes("YOUR_FORMSPREE_ID")) {
-      return { url: configured, isFormSubmit: false };
-    }
-    return {
-      url: `https://formsubmit.co/ajax/${encodeURIComponent(profile.socials.email)}`,
-      isFormSubmit: true,
-    };
-  };
-
   const postContactPayload = async (
     submissionType: "message" | "call_request",
-    payload: Record<string, string>,
-    subject: string,
-    replyTo: string
-  ): Promise<{ needsActivation: boolean }> => {
-    let savedToSupabase = false;
-    let emailDelivered = false;
-
+    payload: Record<string, string>
+  ): Promise<void> => {
     const apiController = new AbortController();
-    const apiTimer = window.setTimeout(() => apiController.abort(), 5000);
+    const apiTimer = window.setTimeout(() => apiController.abort(), 6000);
     try {
       const apiRes = await fetch("/api/contact", {
         method: "POST",
@@ -140,86 +124,17 @@ export function ContactSection() {
         }),
         signal: apiController.signal,
       });
-      if (apiRes.ok) {
-        const apiData = (await apiRes.json().catch(() => ({}))) as {
-          savedToSupabase?: boolean;
-          emailDelivered?: boolean;
-        };
-        savedToSupabase = Boolean(apiData.savedToSupabase);
-        emailDelivered = Boolean(apiData.emailDelivered);
+
+      const apiData = (await apiRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!apiRes.ok || !apiData.ok) {
+        throw new Error(apiData.error || `Submission failed with status ${apiRes.status}`);
       }
-    } catch {
-      // Fall back to direct form forwarding if API route is unavailable.
     } finally {
       window.clearTimeout(apiTimer);
-    }
-
-    if (emailDelivered) {
-      return { needsActivation: false };
-    }
-
-    const { url, isFormSubmit } = getContactEndpoint();
-    const body = isFormSubmit
-      ? {
-          ...payload,
-          _subject: subject,
-          _replyto: replyTo,
-          _template: "table",
-          _captcha: "false",
-        }
-      : payload;
-
-    // Once saved in Supabase, forward email in the background so the UI responds immediately.
-    if (savedToSupabase) {
-      void fetch(url, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-        keepalive: true,
-      }).catch(() => {
-        // Submission is already safely stored in Supabase.
-      });
-      return { needsActivation: false };
-    }
-
-    const fallbackController = new AbortController();
-    const fallbackTimer = window.setTimeout(() => fallbackController.abort(), 6000);
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-        signal: fallbackController.signal,
-      });
-
-      if (!res.ok) {
-        throw new Error(`Submission failed with status ${res.status}`);
-      }
-
-      if (isFormSubmit) {
-        const data = (await res.json().catch(() => ({}))) as {
-          success?: boolean | string;
-          message?: string;
-        };
-        const ok = data.success === true || data.success === "true";
-        if (!ok) {
-          const msg = (data.message ?? "").toLowerCase();
-          if (msg.includes("activat")) {
-            return { needsActivation: true };
-          }
-          throw new Error(data.message || "FormSubmit rejected submission");
-        }
-      }
-
-      return { needsActivation: false };
-    } finally {
-      window.clearTimeout(fallbackTimer);
     }
   };
 
@@ -258,23 +173,14 @@ export function ContactSection() {
 
     try {
       setStatus("submitting");
-      const result = await postContactPayload(
-        "message",
-        {
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-        },
-        `Portfolio message from ${name.trim()}`,
-        email.trim()
-      );
+      await postContactPayload("message", {
+        name: name.trim(),
+        email: email.trim(),
+        message: message.trim(),
+      });
 
       setStatus("success");
-      setFeedback(
-        result.needsActivation
-          ? `One-time verification sent to ${profile.socials.email}. Open that email and click Activate Form so this domain delivers straight to your inbox.`
-          : "Message sent! Thank you for reaching out—I will reply soon."
-      );
+      setFeedback("Message sent! Thank you for reaching out—I will reply soon.");
       setName("");
       setEmail("");
       setMessage("");
@@ -329,25 +235,18 @@ export function ContactSection() {
 
     try {
       setCallStatus("submitting");
-      const result = await postContactPayload(
-        "call_request",
-        {
-          name: callName.trim(),
-          email: callEmail.trim(),
-          preferredDate: callDate || "Flexible",
-          preferredTimeIST: callTime,
-          phoneOrWhatsApp: callPhone.trim() || "Not provided",
-          topic: callTopic.trim() || "General discussion",
-        },
-        `Call request from ${callName.trim()} (${callTime} IST)`,
-        callEmail.trim()
-      );
+      await postContactPayload("call_request", {
+        name: callName.trim(),
+        email: callEmail.trim(),
+        preferredDate: callDate || "Flexible",
+        preferredTimeIST: callTime,
+        phoneOrWhatsApp: callPhone.trim() || "Not provided",
+        topic: callTopic.trim() || "General discussion",
+      });
 
       setCallStatus("success");
       setCallFeedback(
-        result.needsActivation
-          ? `One-time verification sent to ${profile.socials.email}. Click Activate Form in that email to enable instant inbox delivery.`
-          : `Call request sent for ${callDate || "your chosen date"} at ${callTime} IST.`
+        `Call request sent for ${callDate || "your chosen date"} at ${callTime} IST.`
       );
       setCallName("");
       setCallEmail("");
