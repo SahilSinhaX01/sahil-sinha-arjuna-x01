@@ -579,7 +579,11 @@ export function ContactSection() {
                       </a>
 
                       <a
-                        href={`mailto:${profile.socials.email}`}
+                        href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                          profile.socials.email
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
                         className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/50 p-3 transition-all hover:-translate-y-0.5 hover:border-[#ff6a1a]/50 hover:bg-white/[0.04] sm:p-3.5"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
