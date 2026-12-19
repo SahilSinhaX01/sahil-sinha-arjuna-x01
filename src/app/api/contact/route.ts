@@ -75,6 +75,7 @@ async function sendViaResend(params: {
       subject,
       text: lines.join("\n"),
     }),
+    signal: AbortSignal.timeout(4000),
   });
 
   return res.ok;
@@ -115,13 +116,11 @@ export async function POST(request: Request) {
     );
   }
 
-  let savedToSupabase = false;
-  let tableMissing = false;
-  let supabaseConfigured = false;
-
   const supabase = getSupabaseServerClient();
-  if (supabase) {
-    supabaseConfigured = true;
+  const supabaseConfigured = Boolean(supabase);
+
+  const insertPromise = (async (): Promise<{ saved: boolean; missing: boolean }> => {
+    if (!supabase) return { saved: false, missing: false };
     const { error } = await supabase.from("contact_submissions").insert({
       submission_type: submissionType,
       name,
@@ -135,33 +134,36 @@ export async function POST(request: Request) {
     });
 
     if (!error) {
-      savedToSupabase = true;
-    } else if (
+      return { saved: true, missing: false };
+    }
+    if (
       error.code === "42P01" ||
       error.code === "PGRST205" ||
       error.message.toLowerCase().includes("contact_submissions")
     ) {
-      tableMissing = true;
-    } else {
-      console.error("[/api/contact] Supabase insert error:", error.message);
+      return { saved: false, missing: true };
     }
-  }
+    console.error("[/api/contact] Supabase insert error:", error.message);
+    return { saved: false, missing: false };
+  })();
 
-  let emailDelivered = false;
-  try {
-    emailDelivered = await sendViaResend({
-      submissionType,
-      name,
-      email,
-      message,
-      preferredDate,
-      preferredTimeIST,
-      phoneOrWhatsApp,
-      topic,
-    });
-  } catch (err) {
+  const resendPromise = sendViaResend({
+    submissionType,
+    name,
+    email,
+    message,
+    preferredDate,
+    preferredTimeIST,
+    phoneOrWhatsApp,
+    topic,
+  }).catch((err) => {
     console.error("[/api/contact] Resend email error:", err);
-  }
+    return false;
+  });
+
+  const [dbResult, emailDelivered] = await Promise.all([insertPromise, resendPromise]);
+  const savedToSupabase = dbResult.saved;
+  const tableMissing = dbResult.missing;
 
   return NextResponse.json({
     ok: savedToSupabase || emailDelivered,

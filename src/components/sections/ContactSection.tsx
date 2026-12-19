@@ -125,6 +125,8 @@ export function ContactSection() {
     let savedToSupabase = false;
     let emailDelivered = false;
 
+    const apiController = new AbortController();
+    const apiTimer = window.setTimeout(() => apiController.abort(), 5000);
     try {
       const apiRes = await fetch("/api/contact", {
         method: "POST",
@@ -136,6 +138,7 @@ export function ContactSection() {
           type: submissionType,
           ...payload,
         }),
+        signal: apiController.signal,
       });
       if (apiRes.ok) {
         const apiData = (await apiRes.json().catch(() => ({}))) as {
@@ -147,6 +150,8 @@ export function ContactSection() {
       }
     } catch {
       // Fall back to direct form forwarding if API route is unavailable.
+    } finally {
+      window.clearTimeout(apiTimer);
     }
 
     if (emailDelivered) {
@@ -164,6 +169,24 @@ export function ContactSection() {
         }
       : payload;
 
+    // Once saved in Supabase, forward email in the background so the UI responds immediately.
+    if (savedToSupabase) {
+      void fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        keepalive: true,
+      }).catch(() => {
+        // Submission is already safely stored in Supabase.
+      });
+      return { needsActivation: false };
+    }
+
+    const fallbackController = new AbortController();
+    const fallbackTimer = window.setTimeout(() => fallbackController.abort(), 6000);
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -172,10 +195,10 @@ export function ContactSection() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
+        signal: fallbackController.signal,
       });
 
       if (!res.ok) {
-        if (savedToSupabase) return { needsActivation: false };
         throw new Error(`Submission failed with status ${res.status}`);
       }
 
@@ -190,17 +213,13 @@ export function ContactSection() {
           if (msg.includes("activat")) {
             return { needsActivation: true };
           }
-          if (savedToSupabase) return { needsActivation: false };
           throw new Error(data.message || "FormSubmit rejected submission");
         }
       }
 
       return { needsActivation: false };
-    } catch (err) {
-      if (savedToSupabase) {
-        return { needsActivation: false };
-      }
-      throw err;
+    } finally {
+      window.clearTimeout(fallbackTimer);
     }
   };
 

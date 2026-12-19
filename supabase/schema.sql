@@ -20,10 +20,16 @@ create index if not exists idx_contact_submissions_created_at
 
 alter table public.contact_submissions enable row level security;
 
--- Allow public form submissions when using the anon key; restrict reads to service_role / dashboard only.
+grant usage on schema public to anon, authenticated;
+grant insert on table public.contact_submissions to anon, authenticated;
+
+-- Allow public form submissions when using the anon/publishable key; restrict reads to service_role / dashboard only.
 drop policy if exists "Allow public contact inserts" on public.contact_submissions;
 create policy "Allow public contact inserts"
   on public.contact_submissions
   for insert
   to anon, authenticated
-  with check (true);
+  with check (
+    length(trim(name)) > 0
+    and length(trim(email)) > 0
+  );
