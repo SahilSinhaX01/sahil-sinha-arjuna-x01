@@ -46,7 +46,7 @@ function renderInlineCode(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="inline-block rounded-md border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.86em] text-white/95"
+          className="inline-block max-w-full break-words rounded-md border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.86em] text-white/95"
         >
           {part.slice(1, -1)}
         </code>
@@ -356,9 +356,9 @@ export default async function ProjectDetailPage({
         {/* 2x2 Architectural Case Study Cards */}
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
           {/* 01 · Problem */}
-          <FadeUp delay={0.08} className="h-full">
-            <section className="flex h-full flex-col justify-between rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
-              <div>
+          <FadeUp delay={0.08} className="h-full min-w-0">
+            <section className="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
+              <div className="min-w-0">
                 <DossierSectionHeader
                   iconSrc="/images/dossier/problem.jpg"
                   iconAlt="Problem Statement icon"
@@ -374,9 +374,9 @@ export default async function ProjectDetailPage({
           </FadeUp>
 
           {/* 02 · Approach */}
-          <FadeUp delay={0.12} className="h-full">
-            <section className="flex h-full flex-col justify-between rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
-              <div>
+          <FadeUp delay={0.12} className="h-full min-w-0">
+            <section className="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
+              <div className="min-w-0">
                 <DossierSectionHeader
                   iconSrc="/images/dossier/engineering.avif"
                   iconAlt="Engineering & Methodology icon"
@@ -392,9 +392,9 @@ export default async function ProjectDetailPage({
           </FadeUp>
 
           {/* 03 · Stack */}
-          <FadeUp delay={0.16} className="h-full">
-            <section className="flex h-full flex-col justify-between rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
-              <div>
+          <FadeUp delay={0.16} className="h-full min-w-0">
+            <section className="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
+              <div className="min-w-0">
                 <DossierSectionHeader
                   iconSrc="/images/dossier/tools.webp"
                   iconAlt="Tools & Architecture icon"
@@ -438,9 +438,9 @@ export default async function ProjectDetailPage({
           </FadeUp>
 
           {/* 04 · Outcome */}
-          <FadeUp delay={0.2} className="h-full">
-            <section className="flex h-full flex-col justify-between rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
-              <div>
+          <FadeUp delay={0.2} className="h-full min-w-0">
+            <section className="flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#0a0a0d] p-6 shadow-[0_18px_44px_-16px_rgba(0,0,0,0.65)] sm:p-8">
+              <div className="min-w-0">
                 <DossierSectionHeader
                   iconSrc="/images/dossier/deliverables.webp"
                   iconAlt="Deliverables & Results icon"
@@ -449,7 +449,7 @@ export default async function ProjectDetailPage({
                   title="Deliverables & Results"
                 />
 
-                <div className="mt-5 border-l-2 border-[#ff6a1a]/70 pl-4">
+                <div className="mt-5 min-w-0 border-l-2 border-[#ff6a1a]/70 pl-4">
                   <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
                     {renderInlineCode(project.outcome)}
                   </p>
@@ -457,15 +457,15 @@ export default async function ProjectDetailPage({
               </div>
 
               {project.repoUrl ? (
-                <div className="mt-6 border-t border-white/10 pt-4">
+                <div className="mt-6 min-w-0 border-t border-white/10 pt-4">
                   <a
                     href={project.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="group inline-flex items-center gap-2 font-mono text-xs text-white/85 transition-colors hover:text-[#ffb27a]"
+                    className="group flex w-full min-w-0 items-center gap-2 font-mono text-xs text-white/85 transition-colors hover:text-[#ffb27a]"
                   >
-                    <GitHubIcon className="h-3.5 w-3.5" />
-                    <span className="truncate">{project.repoUrl}</span>
+                    <GitHubIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{project.repoUrl}</span>
                     <ArrowUpRight
                       className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       aria-hidden="true"
