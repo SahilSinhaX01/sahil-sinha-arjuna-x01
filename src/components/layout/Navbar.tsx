@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { profile } from "@/data/profile";
+import { scrollToSection } from "@/components/providers/SmoothScrollProvider";
 
 const navLinks = [
   { label: "Projects", href: "/#projects" },
@@ -44,6 +45,19 @@ export function Navbar() {
       const next = typeof value === "function" ? value(currentOpen) : value;
       return next ? pathname : null;
     });
+  };
+
+  const handleContactClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    closeMobile = false
+  ) => {
+    if (closeMobile) {
+      setMobileOpen(false);
+      document.documentElement.style.overflow = "";
+    }
+    if (pathname === "/" && scrollToSection("contact")) {
+      e.preventDefault();
+    }
   };
 
   return (
@@ -127,6 +141,7 @@ export function Navbar() {
           <div className="flex shrink-0 items-center">
             <Link
               href="/#contact"
+              onClick={(e) => handleContactClick(e)}
               className={`group inline-flex shrink-0 items-center whitespace-nowrap leading-none font-semibold transition-all duration-300 ${
                 scrolled
                   ? "askane-btn-gradient gap-[8px] rounded-[8px] px-[11px] py-[8px] text-[12px] text-white sm:gap-[10px] sm:px-[12px] sm:py-[9px] sm:text-[13px] lg:gap-[12px] lg:px-[18px] lg:py-[12px] lg:text-[14px]"
@@ -195,7 +210,11 @@ export function Navbar() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) =>
+                      item.href === "/#contact"
+                        ? handleContactClick(e, true)
+                        : setMobileOpen(false)
+                    }
                     className="block border-b border-white/10 pt-[14px] pb-[12px] text-[44px] leading-[1.1] font-medium tracking-[-0.02em] text-[#f3f1ee]"
                   >
                     {item.label}
@@ -208,7 +227,7 @@ export function Navbar() {
           <div className="flex flex-col gap-[20px] pt-[40px]">
             <Link
               href="/#contact"
-              onClick={() => setMobileOpen(false)}
+              onClick={(e) => handleContactClick(e, true)}
               className="text-[24px] leading-[1.4] font-medium text-[#f3f1ee]"
             >
               Got an idea?{" "}

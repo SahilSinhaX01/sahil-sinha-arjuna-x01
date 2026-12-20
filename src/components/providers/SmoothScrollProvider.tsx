@@ -1,6 +1,41 @@
 "use client";
 
 import React, { useEffect } from "react";
+import type Lenis from "lenis";
+
+let activeLenis: Lenis | null = null;
+
+/**
+ * Scrolls to an element on the current page via the active Lenis instance
+ * (canceling wheel momentum) or native scrollIntoView fallback.
+ */
+export function scrollToSection(sectionId: string): boolean {
+  if (typeof window === "undefined") return false;
+  const target = document.getElementById(sectionId);
+  if (!target) return false;
+
+  const prefersReduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if (activeLenis) {
+    activeLenis.scrollTo(target, {
+      immediate: prefersReduced,
+      force: true,
+    });
+  } else {
+    target.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
+  const targetHash = `#${sectionId}`;
+  if (window.location.hash !== targetHash) {
+    window.history.replaceState(null, "", targetHash);
+  }
+  return true;
+}
 
 export function SmoothScrollProvider({
   children,
@@ -28,6 +63,7 @@ export function SmoothScrollProvider({
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
+      activeLenis = lenis;
 
       const raf = (time: number) => {
         if (disposed) return;
@@ -40,6 +76,9 @@ export function SmoothScrollProvider({
 
       destroyLenis = () => {
         cancelAnimationFrame(rafId);
+        if (activeLenis === lenis) {
+          activeLenis = null;
+        }
         lenis.destroy();
       };
     };
